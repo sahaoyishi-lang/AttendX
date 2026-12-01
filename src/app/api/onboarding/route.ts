@@ -1,21 +1,11 @@
-import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getDashboardPathForRole } from "@/lib/auth/routing";
+import { generateAlphanumericCode } from "@/lib/security/codeGen";
 import {
   computeNormalizedSlug,
   onboardingSchema,
 } from "@/lib/onboarding/validation";
-
-const DEPT_CODE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-function generateDepartmentCode(length = 8): string {
-  let code = "";
-  for (let i = 0; i < length; i += 1) {
-    code += DEPT_CODE_ALPHABET[crypto.randomInt(0, DEPT_CODE_ALPHABET.length)];
-  }
-  return code;
-}
 
 export async function POST(request: Request) {
   try {
@@ -100,7 +90,7 @@ export async function POST(request: Request) {
       let deptInsertError: { code?: string; message?: string } | null = null;
 
       for (let attempt = 0; attempt < 5; attempt += 1) {
-        deptCode = generateDepartmentCode(8);
+        deptCode = generateAlphanumericCode(8);
         const { error } = await supabase.from("departments").insert({
           dept_code: deptCode,
           hod_id: user.id,

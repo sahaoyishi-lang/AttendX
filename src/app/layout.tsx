@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AttendX — Multi-Tenant College Attendance Portal",
+  title: "AttendX — Smart College Attendance",
   description:
     "Zero-log, anti-proxy college attendance management across HoD, Teacher, and Student roles.",
 };
