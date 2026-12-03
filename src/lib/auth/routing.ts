@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/server";
 
 export type UserRole = "HOD" | "TEACHER" | "STUDENT";
 
@@ -13,10 +14,11 @@ export function getDashboardPathForRole(role: UserRole): string {
 }
 
 export async function resolvePostLoginRedirect(
-  supabase: SupabaseClient,
+  _supabase: SupabaseClient,
   userId: string
 ): Promise<string> {
-  const { data: userRecord, error } = await supabase
+  const admin = createAdminClient();
+  const { data: userRecord, error } = await admin
     .from("users")
     .select("role, webauthn_credential_id")
     .eq("id", userId)

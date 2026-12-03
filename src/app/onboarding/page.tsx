@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getDashboardPathForRole, type UserRole } from "@/lib/auth/routing";
 import { OnboardingFlow } from "@/components/OnboardingFlow";
 
@@ -14,7 +14,8 @@ async function OnboardingContent() {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
+  const admin = createAdminClient();
+  const { data: profile } = await admin
     .from("users")
     .select("role, webauthn_credential_id")
     .eq("id", user.id)

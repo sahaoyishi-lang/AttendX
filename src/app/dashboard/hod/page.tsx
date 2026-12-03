@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getDashboardPathForRole, type UserRole } from "@/lib/auth/routing";
 import {
   HodDashboardClient,
@@ -19,7 +19,8 @@ async function HodDashboardContent() {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
+  const admin = createAdminClient();
+  const { data: profile } = await admin
     .from("users")
     .select("role, full_name")
     .eq("id", user.id)
