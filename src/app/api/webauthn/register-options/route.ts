@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateRegistrationOptions } from "@simplewebauthn/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getRedis } from "@/lib/redis";
 import { getWebAuthnConfig } from "@/lib/webauthn/config";
 
@@ -21,13 +21,21 @@ export async function POST() {
       );
     }
 
-    const { data: profile, error: profileError } = await supabase
+    const admin = createAdminClient();
+    const { data: profile, error: profileError } = await admin
       .from("users")
       .select("id, full_name, email, webauthn_credential_id")
       .eq("id", user.id)
       .maybeSingle();
 
-    if (profileError || !profile) {
+    if (profileError) {
+      return NextResponse.json(
+        { error: profileError.message || "Failed to load user profile." },
+        { status: 500 }
+      );
+    }
+
+    if (!profile) {
       return NextResponse.json(
         { error: "Complete profile creation before binding a passkey." },
         { status: 404 }

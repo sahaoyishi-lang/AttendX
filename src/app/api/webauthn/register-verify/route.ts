@@ -3,7 +3,7 @@ import {
   verifyRegistrationResponse,
   type RegistrationResponseJSON,
 } from "@simplewebauthn/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getRedis } from "@/lib/redis";
 import { getWebAuthnConfig } from "@/lib/webauthn/config";
 import { getDashboardPathForRole, type UserRole } from "@/lib/auth/routing";
@@ -67,7 +67,8 @@ export async function POST(request: Request) {
       "base64url"
     );
 
-    const { data: updatedUser, error: updateError } = await supabase
+    const admin = createAdminClient();
+    const { data: updatedUser, error: updateError } = await admin
       .from("users")
       .update({
         webauthn_credential_id: credential.id,
