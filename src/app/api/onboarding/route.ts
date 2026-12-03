@@ -22,7 +22,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: existingUser } = await supabase
+    const admin = createAdminClient();
+    const { data: existingUser } = await admin
       .from("users")
       .select("id, role")
       .eq("id", user.id)
