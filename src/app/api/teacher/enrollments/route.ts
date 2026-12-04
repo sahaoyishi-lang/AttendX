@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { teacherEnrollmentActionSchema } from "@/lib/classrooms/validation";
 
 export async function GET(request: Request) {
@@ -17,7 +17,8 @@ export async function GET(request: Request) {
       );
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from("users")
       .select("role")
       .eq("id", user.id)
@@ -83,11 +84,11 @@ export async function GET(request: Request) {
 
     const [{ data: usersData }, { data: studentProfilesData }] =
       await Promise.all([
-        supabase
+        admin
           .from("users")
           .select("id, full_name, email, phone")
           .in("id", studentIds),
-        supabase
+        admin
           .from("student_profiles")
           .select(
             "user_id, class_roll_no, registration_no, admit_card_no, academic_year, semester_term, stream_name"
@@ -136,7 +137,8 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from("users")
       .select("role")
       .eq("id", user.id)

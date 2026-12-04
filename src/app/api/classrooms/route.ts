@@ -19,7 +19,8 @@ export async function GET() {
       );
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from("users")
       .select("role")
       .eq("id", user.id)
@@ -132,7 +133,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from("users")
       .select("role, full_name")
       .eq("id", user.id)

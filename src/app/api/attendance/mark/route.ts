@@ -66,7 +66,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from("users")
       .select("role, webauthn_credential_id, webauthn_public_key")
       .eq("id", user.id)
@@ -229,7 +230,6 @@ export async function POST(request: Request) {
     }
 
     // All 6 checks passed -> commit binary 1 and lock device in Redis
-    const admin = createAdminClient();
     const { error: upsertError } = await admin
       .from("attendance_records")
       .upsert(

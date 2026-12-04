@@ -36,7 +36,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from("users")
       .select("role")
       .eq("id", user.id)
@@ -94,7 +95,6 @@ export async function POST(request: Request) {
       targetStudentId = parsed.data.student_id;
     }
 
-    const admin = createAdminClient();
     const { data: sp } = await admin
       .from("student_profiles")
       .select("academic_year, semester_term")

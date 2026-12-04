@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateAuthenticationOptions } from "@simplewebauthn/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getRedis } from "@/lib/redis";
 import { getWebAuthnConfig } from "@/lib/webauthn/config";
 import { webauthnAuthKey } from "@/lib/attendance/validation";
@@ -22,7 +22,8 @@ export async function POST() {
       );
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from("users")
       .select("role, webauthn_credential_id")
       .eq("id", user.id)

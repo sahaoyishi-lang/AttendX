@@ -30,7 +30,8 @@ export async function POST() {
       );
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from("users")
       .select("role, full_name, email")
       .eq("id", user.id)
@@ -64,7 +65,6 @@ export async function POST() {
     );
 
     const teacherIds = new Set<string>();
-    const admin = createAdminClient();
 
     for (const row of enrollments ?? []) {
       const cls = Array.isArray(row.classrooms)
@@ -119,7 +119,8 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from("users")
       .select("role")
       .eq("id", user.id)
@@ -163,7 +164,6 @@ export async function PATCH(request: Request) {
     const redis = getRedis();
 
     if (action === "APPROVE") {
-      const admin = createAdminClient();
       const { error: clearError } = await admin
         .from("users")
         .update({

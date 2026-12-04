@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/server";
 
 export interface HodDepartmentResult {
   departmentId: string | null;
@@ -13,7 +14,8 @@ export async function resolveHodDepartment(
   userId: string,
   requestedDepartmentId?: string
 ): Promise<HodDepartmentResult> {
-  const { data: profile } = await supabase
+  const admin = createAdminClient();
+  const { data: profile } = await admin
     .from("users")
     .select("role")
     .eq("id", userId)
