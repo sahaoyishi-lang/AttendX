@@ -7,7 +7,7 @@ import { webauthnAuthKey } from "@/lib/attendance/validation";
 
 const AUTH_CHALLENGE_TTL_SECONDS = 120;
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const supabase = await createClient();
     const {
@@ -46,7 +46,7 @@ export async function POST() {
       );
     }
 
-    const { rpID } = getWebAuthnConfig();
+    const { rpID } = getWebAuthnConfig(request);
     const options = await generateAuthenticationOptions({
       rpID,
       allowCredentials: [{ id: profile.webauthn_credential_id }],

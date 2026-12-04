@@ -189,7 +189,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { rpID, origin } = getWebAuthnConfig();
+    const { rpID, origin } = getWebAuthnConfig(request);
     const verification = await verifyAuthenticationResponse({
       response: assertion as unknown as AuthenticationResponseJSON,
       expectedChallenge,

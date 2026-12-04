@@ -6,7 +6,7 @@ import { getWebAuthnConfig } from "@/lib/webauthn/config";
 
 const CHALLENGE_TTL_SECONDS = 300;
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const supabase = await createClient();
     const {
@@ -49,7 +49,7 @@ export async function POST() {
       );
     }
 
-    const { rpName, rpID } = getWebAuthnConfig();
+    const { rpName, rpID } = getWebAuthnConfig(request);
 
     const options = await generateRegistrationOptions({
       rpName,

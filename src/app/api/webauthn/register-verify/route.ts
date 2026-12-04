@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { rpID, origin } = getWebAuthnConfig();
+    const { rpID, origin } = getWebAuthnConfig(request);
 
     const verification = await verifyRegistrationResponse({
       response: body.response,
