@@ -21,10 +21,10 @@ async function resolveSessionIdByCode(
   studentId: string,
   code: string
 ): Promise<string | null> {
-  const supabase = await createClient();
+  const admin = createAdminClient();
   const redis = getRedis();
 
-  const { data: enrollments } = await supabase
+  const { data: enrollments } = await admin
     .from("classroom_enrollments")
     .select("classroom_id")
     .eq("student_id", studentId)
@@ -33,7 +33,7 @@ async function resolveSessionIdByCode(
   const classroomIds = (enrollments ?? []).map((e) => e.classroom_id);
   if (classroomIds.length === 0) return null;
 
-  const { data: liveSessions } = await supabase
+  const { data: liveSessions } = await admin
     .from("class_sessions")
     .select("id")
     .in("classroom_id", classroomIds)
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
     }
 
     // 2. Authenticated student has status = 'APPROVED' for that exact classroom_id
-    const { data: enrollment } = await supabase
+    const { data: enrollment } = await admin
       .from("classroom_enrollments")
       .select("status")
       .eq("classroom_id", liveSession.classroom_id)

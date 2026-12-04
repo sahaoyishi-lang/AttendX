@@ -46,7 +46,7 @@ export async function POST(request: Request) {
 
     const { classroomCode } = parsed.data;
 
-    const { data: classroom, error: classroomError } = await supabase
+    const { data: classroom, error: classroomError } = await admin
       .from("classrooms")
       .select("id, classroom_code, subject_code, subject_name, is_active")
       .eq("classroom_code", classroomCode)
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: existingEnrollment } = await supabase
+    const { data: existingEnrollment } = await admin
       .from("classroom_enrollments")
       .select("status")
       .eq("classroom_id", classroom.id)
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { error: insertError } = await supabase
+    const { error: insertError } = await admin
       .from("classroom_enrollments")
       .insert({
         classroom_id: classroom.id,

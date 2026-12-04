@@ -77,7 +77,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const { data: deptEnrollment } = await supabase
+      const { data: deptEnrollment } = await admin
         .from("classroom_enrollments")
         .select("student_id, classrooms!inner(department_id)")
         .eq("student_id", parsed.data.student_id)

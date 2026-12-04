@@ -54,7 +54,7 @@ export async function POST(request: Request) {
 
     const { classroom_id, teacher_lat, teacher_lng } = parsed.data;
 
-    const { data: classroom } = await supabase
+    const { data: classroom } = await admin
       .from("classrooms")
       .select("id, is_active")
       .eq("id", classroom_id)
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: sessionRow, error: sessionError } = await supabase
+    const { data: sessionRow, error: sessionError } = await admin
       .from("class_sessions")
       .insert({
         classroom_id,

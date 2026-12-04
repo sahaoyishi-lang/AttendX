@@ -39,7 +39,7 @@ async function TeacherDashboardContent() {
     return redirect(getDashboardPathForRole(profile.role as UserRole));
   }
 
-  const { data: classroomsRaw } = await supabase
+  const { data: classroomsRaw } = await admin
     .from("classrooms")
     .select(
       `
@@ -82,7 +82,7 @@ async function TeacherDashboardContent() {
   let pendingEnrollments: PendingEnrollmentItem[] = [];
 
   if (classroomIds.length > 0) {
-    const { data: pendingRows } = await supabase
+    const { data: pendingRows } = await admin
       .from("classroom_enrollments")
       .select("classroom_id, student_id, status, requested_at")
       .in("classroom_id", classroomIds)
@@ -95,11 +95,11 @@ async function TeacherDashboardContent() {
       );
 
       const [{ data: usersData }, { data: profilesData }] = await Promise.all([
-        supabase
+        admin
           .from("users")
           .select("id, full_name, email")
           .in("id", studentIds),
-        supabase
+        admin
           .from("student_profiles")
           .select(
             "user_id, class_roll_no, registration_no, admit_card_no, academic_year, semester_term, stream_name"

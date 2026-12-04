@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { resolveHodDepartment } from "@/lib/hod/auth";
 import { buildClassroomAttendanceMatrix } from "@/lib/attendance/matrix";
 
@@ -37,7 +37,8 @@ export async function GET(request: Request) {
       );
     }
 
-    const { data: ownedClassroom } = await supabase
+    const admin = createAdminClient();
+    const { data: ownedClassroom } = await admin
       .from("classrooms")
       .select("id")
       .eq("id", classroomId)
@@ -52,7 +53,7 @@ export async function GET(request: Request) {
     }
 
     const matrix = await buildClassroomAttendanceMatrix(
-      supabase,
+      admin,
       classroomId,
       studentId
     );

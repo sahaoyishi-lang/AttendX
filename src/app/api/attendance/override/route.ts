@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 
 const overrideSchema = z.object({
   session_id: z.string().uuid("Invalid session ID."),
@@ -35,7 +35,8 @@ export async function PATCH(request: Request) {
 
     const { session_id, student_id, status } = parsed.data;
 
-    const { data: sessionRow } = await supabase
+    const admin = createAdminClient();
+    const { data: sessionRow } = await admin
       .from("class_sessions")
       .select("id, classroom_id, classrooms!inner(teacher_id)")
       .eq("id", session_id)
@@ -52,7 +53,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const { error: upsertError } = await supabase
+    const { error: upsertError } = await admin
       .from("attendance_records")
       .upsert(
         {

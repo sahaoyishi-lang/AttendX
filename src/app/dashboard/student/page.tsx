@@ -38,7 +38,7 @@ async function StudentDashboardContent() {
     redirect("/onboarding");
   }
 
-  const { data: enrollmentsRaw } = await supabase
+  const { data: enrollmentsRaw } = await admin
     .from("classroom_enrollments")
     .select(
       `
@@ -93,7 +93,7 @@ async function StudentDashboardContent() {
   let upcomingSchedules: UpcomingScheduleItem[] = [];
   if (approvedClassroomIds.length > 0) {
     const today = new Date().toISOString().slice(0, 10);
-    const { data: schedulesRaw } = await supabase
+    const { data: schedulesRaw } = await admin
       .from("class_schedules")
       .select(
         "id, classroom_id, scheduled_date, start_time, end_time, topic"
@@ -125,7 +125,7 @@ async function StudentDashboardContent() {
 
   const [{ data: studentProfile }, { data: notificationsRaw }] =
     await Promise.all([
-      supabase
+      admin
         .from("student_profiles")
         .select("academic_year, semester_term")
         .eq("user_id", user.id)

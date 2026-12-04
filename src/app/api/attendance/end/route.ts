@@ -48,7 +48,7 @@ export async function POST(request: Request) {
 
     const { session_id } = parsed.data;
 
-    const { data: sessionRow } = await supabase
+    const { data: sessionRow } = await admin
       .from("class_sessions")
       .select("id, classroom_id, status, classrooms!inner(teacher_id)")
       .eq("id", session_id)
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     }
 
     if (sessionRow.status !== "COMPLETED") {
-      const { error: completeError } = await supabase
+      const { error: completeError } = await admin
         .from("class_sessions")
         .update({ status: "COMPLETED" })
         .eq("id", session_id);
@@ -81,12 +81,12 @@ export async function POST(request: Request) {
 
     const [{ data: approvedStudents }, { data: existingRecords }] =
       await Promise.all([
-        supabase
+        admin
           .from("classroom_enrollments")
           .select("student_id")
           .eq("classroom_id", sessionRow.classroom_id)
           .eq("status", "APPROVED"),
-        supabase
+        admin
           .from("attendance_records")
           .select("student_id, status")
           .eq("session_id", session_id),
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
       }));
 
     if (absentRows.length > 0) {
-      const { error: absentInsertError } = await supabase
+      const { error: absentInsertError } = await admin
         .from("attendance_records")
         .insert(absentRows);
 

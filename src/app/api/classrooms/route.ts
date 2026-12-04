@@ -34,7 +34,7 @@ export async function GET() {
     }
 
     if (profile.role === "TEACHER") {
-      const { data: classrooms, error } = await supabase
+      const { data: classrooms, error } = await admin
         .from("classrooms")
         .select(
           `
@@ -71,7 +71,7 @@ export async function GET() {
     }
 
     if (profile.role === "STUDENT") {
-      const { data: enrollments, error } = await supabase
+      const { data: enrollments, error } = await admin
         .from("classroom_enrollments")
         .select(
           `
@@ -164,7 +164,7 @@ export async function POST(request: Request) {
     const data = parsed.data;
 
     // Resolve department by 8-digit deptCode OR normalized_slug fallback
-    let departmentQuery = supabase
+    let departmentQuery = admin
       .from("departments")
       .select("id, dept_code, hod_id, college_name, university_name, department_name");
 
@@ -200,7 +200,7 @@ export async function POST(request: Request) {
     }
 
     // Check teacher authorization in this department
-    const { data: deptTeacher, error: linkError } = await supabase
+    const { data: deptTeacher, error: linkError } = await admin
       .from("department_teachers")
       .select("status")
       .eq("department_id", department.id)
@@ -228,7 +228,7 @@ export async function POST(request: Request) {
     const isApproved = deptTeacher?.status === "APPROVED";
 
     if (isFirstTimeInDept) {
-      const { error: insertLinkError } = await supabase
+      const { error: insertLinkError } = await admin
         .from("department_teachers")
         .insert({
           department_id: department.id,
@@ -262,7 +262,7 @@ export async function POST(request: Request) {
 
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const classroomCode = generateAlphanumericCode(8);
-      const { data: inserted, error } = await supabase
+      const { data: inserted, error } = await admin
         .from("classrooms")
         .insert({
           classroom_code: classroomCode,

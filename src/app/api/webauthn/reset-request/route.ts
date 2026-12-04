@@ -44,7 +44,7 @@ export async function POST() {
       );
     }
 
-    const { data: enrollments } = await supabase
+    const { data: enrollments } = await admin
       .from("classroom_enrollments")
       .select(
         "classroom_id, classrooms!inner(id, teacher_id, department_id, subject_code)"
@@ -145,7 +145,7 @@ export async function PATCH(request: Request) {
 
     const { student_id, action } = parsed.data;
 
-    const { data: teacherClassroom } = await supabase
+    const { data: teacherClassroom } = await admin
       .from("classroom_enrollments")
       .select("classroom_id, classrooms!inner(teacher_id)")
       .eq("student_id", student_id)

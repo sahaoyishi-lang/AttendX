@@ -28,7 +28,7 @@ export async function resolveHodDepartment(
     };
   }
 
-  let query = supabase
+  let query = admin
     .from("departments")
     .select("id")
     .eq("hod_id", userId);

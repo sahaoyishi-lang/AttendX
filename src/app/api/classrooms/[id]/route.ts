@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { buildClassroomAttendanceMatrix } from "@/lib/attendance/matrix";
 
 const updateThresholdSchema = z.object({
@@ -26,7 +26,46 @@ export async function GET(
     }
 
     const { id: classroomId } = await context.params;
-    const matrix = await buildClassroomAttendanceMatrix(supabase, classroomId);
+    const admin = createAdminClient();
+
+    const { data: classroom } = await admin
+      .from("classrooms")
+      .select("id, teacher_id, departments!inner(hod_id)")
+      .eq("id", classroomId)
+      .maybeSingle();
+
+    if (!classroom) {
+      return NextResponse.json(
+        { error: "Classroom not found." },
+        { status: 404 }
+      );
+    }
+
+    const dept = Array.isArray(classroom.departments)
+      ? classroom.departments[0]
+      : classroom.departments;
+    const isTeacher = classroom.teacher_id === user.id;
+    const isHod = dept?.hod_id === user.id;
+
+    let isApprovedStudent = false;
+    if (!isTeacher && !isHod) {
+      const { data: enrollment } = await admin
+        .from("classroom_enrollments")
+        .select("status")
+        .eq("classroom_id", classroomId)
+        .eq("student_id", user.id)
+        .maybeSingle();
+      isApprovedStudent = enrollment?.status === "APPROVED";
+    }
+
+    if (!isTeacher && !isHod && !isApprovedStudent) {
+      return NextResponse.json(
+        { error: "Access denied for this classroom." },
+        { status: 403 }
+      );
+    }
+
+    const matrix = await buildClassroomAttendanceMatrix(admin, classroomId);
 
     if (!matrix) {
       return NextResponse.json(
@@ -77,7 +116,8 @@ export async function PATCH(
       );
     }
 
-    const { data: updated, error } = await supabase
+    const admin = createAdminClient();
+    const { data: updated, error } = await admin
       .from("classrooms")
       .update({
         min_attendance_pct: Number(parsed.data.min_attendance_pct.toFixed(2)),

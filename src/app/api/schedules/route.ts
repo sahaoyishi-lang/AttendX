@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     const { classroom_id, scheduled_date, start_time, end_time, topic } =
       parsed.data;
 
-    const { data: classroom } = await supabase
+    const { data: classroom } = await admin
       .from("classrooms")
       .select("id, subject_code, subject_name, department_id")
       .eq("id", classroom_id)
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: schedule, error: insertError } = await supabase
+    const { data: schedule, error: insertError } = await admin
       .from("class_schedules")
       .insert({
         classroom_id,
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
       : start_time.slice(0, 5);
     const topicSuffix = topic ? ` · Topic: ${topic}` : "";
 
-    await supabase.from("notifications").insert({
+    await admin.from("notifications").insert({
       sender_id: user.id,
       target_scope: "CLASSROOM",
       department_id: classroom.department_id,

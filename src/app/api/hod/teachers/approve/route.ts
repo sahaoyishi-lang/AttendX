@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { hodTeacherApproveSchema } from "@/lib/classrooms/validation";
 import { resolveHodDepartment } from "@/lib/hod/auth";
 
@@ -40,7 +40,8 @@ export async function POST(request: Request) {
     const departmentId = hodCheck.departmentId;
     const nextStatus = action === "APPROVE" ? "APPROVED" : "REVOKED";
 
-    const { data: updatedLink, error: updateLinkError } = await supabase
+    const admin = createAdminClient();
+    const { data: updatedLink, error: updateLinkError } = await admin
       .from("department_teachers")
       .update({
         status: nextStatus,
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
     }
 
     if (action === "APPROVE") {
-      const { error: activateError } = await supabase
+      const { error: activateError } = await admin
         .from("classrooms")
         .update({ is_active: true })
         .eq("department_id", departmentId)

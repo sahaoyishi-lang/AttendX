@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getDashboardPathForRole, type UserRole } from "@/lib/auth/routing";
 import { buildClassroomAttendanceMatrix } from "@/lib/attendance/matrix";
 import { StudentClassroomDetailClient } from "@/components/StudentClassroomDetailClient";
@@ -20,7 +20,8 @@ async function StudentClassroomContent({
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
+  const admin = createAdminClient();
+  const { data: profile } = await admin
     .from("users")
     .select("role, full_name, webauthn_credential_id")
     .eq("id", user.id)
@@ -34,7 +35,7 @@ async function StudentClassroomContent({
     return redirect(getDashboardPathForRole(profile.role as UserRole));
   }
 
-  const { data: enrollment } = await supabase
+  const { data: enrollment } = await admin
     .from("classroom_enrollments")
     .select("status")
     .eq("classroom_id", id)
@@ -45,7 +46,7 @@ async function StudentClassroomContent({
     notFound();
   }
 
-  const matrix = await buildClassroomAttendanceMatrix(supabase, id);
+  const matrix = await buildClassroomAttendanceMatrix(admin, id);
   if (!matrix) {
     notFound();
   }

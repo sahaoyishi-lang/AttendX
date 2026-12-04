@@ -103,7 +103,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const { data: classroom } = await supabase
+      const { data: classroom } = await admin
         .from("classrooms")
         .select("id, department_id")
         .eq("id", classroom_id)
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const { data: inserted, error: insertError } = await supabase
+      const { data: inserted, error: insertError } = await admin
         .from("notifications")
         .insert({
           sender_id: user.id,
@@ -167,7 +167,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const { data: classroom } = await supabase
+      const { data: classroom } = await admin
         .from("classrooms")
         .select("id")
         .eq("id", classroom_id)
@@ -182,7 +182,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const { data: inserted, error: insertError } = await supabase
+    const { data: inserted, error: insertError } = await admin
       .from("notifications")
       .insert({
         sender_id: user.id,

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getRedis } from "@/lib/redis";
 import { getCodeWindowInfo } from "@/lib/security/hmacCode";
 import {
@@ -44,7 +44,8 @@ export async function GET(request: Request) {
       );
     }
 
-    const { data: classroom } = await supabase
+    const admin = createAdminClient();
+    const { data: classroom } = await admin
       .from("classrooms")
       .select("id")
       .eq("id", liveSession.classroom_id)
@@ -62,7 +63,7 @@ export async function GET(request: Request) {
       liveSession.secret_seed
     );
 
-    const { count: presentCount } = await supabase
+    const { count: presentCount } = await admin
       .from("attendance_records")
       .select("student_id", { count: "exact", head: true })
       .eq("session_id", sessionId)

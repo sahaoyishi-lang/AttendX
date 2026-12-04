@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { resolveHodDepartment } from "@/lib/hod/auth";
 
 export async function DELETE(
@@ -30,7 +30,8 @@ export async function DELETE(
       );
     }
 
-    const { data: deletedClassroom, error: deleteError } = await supabase
+    const admin = createAdminClient();
+    const { data: deletedClassroom, error: deleteError } = await admin
       .from("classrooms")
       .delete()
       .eq("id", classroomId)

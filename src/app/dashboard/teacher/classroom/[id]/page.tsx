@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getDashboardPathForRole, type UserRole } from "@/lib/auth/routing";
 import { buildClassroomAttendanceMatrix } from "@/lib/attendance/matrix";
 import { TeacherClassroomDetailClient } from "@/components/TeacherClassroomDetailClient";
@@ -21,7 +21,8 @@ async function TeacherClassroomContent({
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
+  const admin = createAdminClient();
+  const { data: profile } = await admin
     .from("users")
     .select("role, full_name")
     .eq("id", user.id)
@@ -35,7 +36,7 @@ async function TeacherClassroomContent({
     return redirect(getDashboardPathForRole(profile.role as UserRole));
   }
 
-  const { data: classroom } = await supabase
+  const { data: classroom } = await admin
     .from("classrooms")
     .select("id, is_active, teacher_id")
     .eq("id", id)
@@ -46,12 +47,12 @@ async function TeacherClassroomContent({
     notFound();
   }
 
-  const matrix = await buildClassroomAttendanceMatrix(supabase, id);
+  const matrix = await buildClassroomAttendanceMatrix(admin, id);
   if (!matrix) {
     notFound();
   }
 
-  const { data: pendingRows } = await supabase
+  const { data: pendingRows } = await admin
     .from("classroom_enrollments")
     .select("classroom_id, student_id, status, requested_at")
     .eq("classroom_id", id)
@@ -62,11 +63,11 @@ async function TeacherClassroomContent({
   if (pendingRows && pendingRows.length > 0) {
     const studentIds = pendingRows.map((r) => r.student_id);
     const [{ data: usersData }, { data: profilesData }] = await Promise.all([
-      supabase
+      admin
         .from("users")
         .select("id, full_name, email")
         .in("id", studentIds),
-      supabase
+      admin
         .from("student_profiles")
         .select(
           "user_id, class_roll_no, registration_no, admit_card_no, academic_year, semester_term, stream_name"

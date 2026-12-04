@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { hodTeacherRevokeSchema } from "@/lib/classrooms/validation";
 import { resolveHodDepartment } from "@/lib/hod/auth";
 
@@ -37,7 +37,8 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const { data: updatedLink, error: updateError } = await supabase
+    const admin = createAdminClient();
+    const { data: updatedLink, error: updateError } = await admin
       .from("department_teachers")
       .update({
         status,

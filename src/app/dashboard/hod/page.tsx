@@ -34,7 +34,7 @@ async function HodDashboardContent() {
     return redirect(getDashboardPathForRole(profile.role as UserRole));
   }
 
-  const { data: department } = await supabase
+  const { data: department } = await admin
     .from("departments")
     .select("id, dept_code, college_name, university_name, department_name")
     .eq("hod_id", user.id)
@@ -46,12 +46,12 @@ async function HodDashboardContent() {
 
   if (department) {
     const [{ data: dtRows }, { data: classroomRows }] = await Promise.all([
-      supabase
+      admin
         .from("department_teachers")
         .select("teacher_id, status")
         .eq("department_id", department.id)
         .order("updated_at", { ascending: false }),
-      supabase
+      admin
         .from("classrooms")
         .select(
           "id, classroom_code, subject_code, subject_name, stream_name, academic_year, semester_term, is_active, teacher_id"
@@ -69,7 +69,7 @@ async function HodDashboardContent() {
 
     const { data: teacherUsers } =
       teacherIds.length > 0
-        ? await supabase
+        ? await admin
             .from("users")
             .select("id, full_name, email")
             .in("id", teacherIds)
@@ -106,7 +106,7 @@ async function HodDashboardContent() {
 
     const classroomIds = classrooms.map((c) => c.id);
     if (classroomIds.length > 0) {
-      const { data: approvedEnrollments } = await supabase
+      const { data: approvedEnrollments } = await admin
         .from("classroom_enrollments")
         .select("classroom_id, student_id")
         .in("classroom_id", classroomIds)
@@ -121,7 +121,7 @@ async function HodDashboardContent() {
 
       const studentIds = Array.from(studentMap.keys());
       if (studentIds.length > 0) {
-        const { data: studentUsers } = await supabase
+        const { data: studentUsers } = await admin
           .from("users")
           .select("id, full_name")
           .in("id", studentIds);

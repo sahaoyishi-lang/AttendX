@@ -34,7 +34,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const statusFilter = searchParams.get("status")?.toUpperCase();
 
-    const { data: teacherClassrooms, error: classroomsError } = await supabase
+    const { data: teacherClassrooms, error: classroomsError } = await admin
       .from("classrooms")
       .select("id, classroom_code, subject_code, subject_name")
       .eq("teacher_id", user.id);
@@ -51,7 +51,7 @@ export async function GET(request: Request) {
     }
 
     const classroomIds = teacherClassrooms.map((c) => c.id);
-    let query = supabase
+    let query = admin
       .from("classroom_enrollments")
       .select("classroom_id, student_id, status, requested_at")
       .in("classroom_id", classroomIds)
@@ -163,7 +163,7 @@ export async function PATCH(request: Request) {
 
     const { classroomId, studentId, status } = parsed.data;
 
-    const { data: classroom } = await supabase
+    const { data: classroom } = await admin
       .from("classrooms")
       .select("id")
       .eq("id", classroomId)
@@ -177,7 +177,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const { data: updated, error: updateError } = await supabase
+    const { data: updated, error: updateError } = await admin
       .from("classroom_enrollments")
       .update({ status })
       .eq("classroom_id", classroomId)
