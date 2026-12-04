@@ -26,6 +26,28 @@ interface GpsCoords {
   accuracy: number;
 }
 
+function safeStopScanner(scanner: Html5Qrcode | null) {
+  if (!scanner) return;
+  try {
+    if (scanner.isScanning) {
+      void scanner
+        .stop()
+        .then(() => {
+          try {
+            scanner.clear();
+          } catch {
+            // Ignore clear errors after stop
+          }
+        })
+        .catch(() => {});
+    } else {
+      scanner.clear();
+    }
+  } catch {
+    // html5-qrcode throws synchronously if not scanning or already cleared
+  }
+}
+
 export function StudentScannerModal({
   isOpen,
   onClose,
@@ -94,46 +116,63 @@ export function StudentScannerModal({
     if (!isOpen || step !== "scan") return;
 
     let mounted = true;
-    const scanner = new Html5Qrcode("attendx-qr-reader");
-    scannerRef.current = scanner;
+    let scanner: Html5Qrcode | null = null;
 
-    scanner
-      .start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-          if (!mounted) return;
-          try {
-            const parsed = JSON.parse(decodedText) as {
-              app?: string;
-              sid?: string;
-              code?: string;
-            };
-            if (parsed.app === "attendx" && parsed.sid && parsed.code) {
-              setSessionId(parsed.sid);
-              setCode(parsed.code.toUpperCase());
-              setStep("confirm");
-              void scanner.stop().catch(() => {});
+    try {
+      scanner = new Html5Qrcode("attendx-qr-reader");
+      scannerRef.current = scanner;
+
+      scanner
+        .start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            if (!mounted) return;
+            try {
+              const parsed = JSON.parse(decodedText) as {
+                app?: string;
+                sid?: string;
+                code?: string;
+              };
+              if (parsed.app === "attendx" && parsed.sid && parsed.code) {
+                setSessionId(parsed.sid);
+                setCode(parsed.code.toUpperCase());
+                safeStopScanner(scanner);
+                setStep("confirm");
+              }
+            } catch {
+              // Ignore non-AttendX QR codes
             }
-          } catch {
-            // Ignore non-AttendX QR codes
+          },
+          () => {
+            // Ignore per-frame decode misses
           }
-        },
-        () => {
-          // Ignore per-frame decode misses
-        }
-      )
-      .catch(() => {
+        )
+        .then(() => {
+          if (!mounted) {
+            safeStopScanner(scanner);
+          }
+        })
+        .catch(() => {
+          if (mounted) {
+            setCameraError(
+              "Camera access unavailable. Use the 6-digit manual code input below."
+            );
+          }
+        });
+    } catch {
+      queueMicrotask(() => {
         if (mounted) {
           setCameraError(
             "Camera access unavailable. Use the 6-digit manual code input below."
           );
         }
       });
+    }
 
     return () => {
       mounted = false;
-      void scanner.stop().catch(() => {});
+      safeStopScanner(scanner);
       scannerRef.current = null;
     };
   }, [isOpen, step]);
@@ -150,9 +189,7 @@ export function StudentScannerModal({
     setErrorMessage(null);
     setSessionId(undefined);
     setCode(normalized);
-    if (scannerRef.current) {
-      void scannerRef.current.stop().catch(() => {});
-    }
+    safeStopScanner(scannerRef.current);
     setStep("confirm");
   }
 
