@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { resolvePostLoginRedirect } from "@/lib/auth/routing";
 
 function getSafeRedirectOrigin(request: NextRequest): string {
@@ -58,6 +58,9 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const destination = await resolvePostLoginRedirect(supabase, user.id);
+  const destination = await resolvePostLoginRedirect(
+    createAdminClient(),
+    user.id
+  );
   return NextResponse.redirect(`${baseOrigin}${destination}`);
 }

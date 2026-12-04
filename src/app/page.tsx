@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { resolvePostLoginRedirect } from "@/lib/auth/routing";
 
 async function HomeRedirect() {
@@ -13,7 +13,10 @@ async function HomeRedirect() {
     redirect("/login");
   }
 
-  const destination = await resolvePostLoginRedirect(supabase, user.id);
+  const destination = await resolvePostLoginRedirect(
+    createAdminClient(),
+    user.id
+  );
   return redirect(destination);
 }
 
